@@ -1,6 +1,6 @@
 ﻿(English below)
 
-ZVUKOLOV 0.6
+ZVUKOLOV 0.7
 © 2026 Shoxi Labs
 https://shoxi-labs.github.io/
 shoxilabs.dev@gmail.com
@@ -28,7 +28,7 @@ DUGI VIDEI
 Za video dulji od 5 sati Zvukolov pita želiš li nastaviti, jer ga Soniox možda neće primiti.
 
 JEZIK
-Jezik programa mijenja se gore desno: HR / EN.
+Jezik programa mijenja se gore desno: HR / EN. Jezik instalacije mijenja se na njezinu prvom prozoru.
 
 AKO SE MP3 NE UČITA
 Klikni „Spremi dijagnostiku”, pa „Pokaži fajl”. Fajl zvukolov-dijagnostika.txt je na radnoj površini.
@@ -67,7 +67,7 @@ LONG VIDEOS
 For a video longer than 5 hours Zvukolov asks whether to continue, because Soniox may not accept it.
 
 LANGUAGE
-Change the language at the top right: HR / EN.
+Change the language at the top right: HR / EN. The language of the installer is changed in its first window.
 
 NEW VERSIONS
 When it starts, Zvukolov checks shoxi-labs.github.io for a new version.
