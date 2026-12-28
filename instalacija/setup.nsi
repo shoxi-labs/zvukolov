@@ -2,6 +2,7 @@
 Unicode true
 !include MUI2.nsh
 !include LogicLib.nsh
+!include FileFunc.nsh
 !ifndef VERSION
   !error "makensis -DVERSION=... -DSRC=..."
 !endif
@@ -29,6 +30,7 @@ VIAddVersionKey ProductVersion "${VERSION}"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Zvukolov ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "$(Welcome)"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW ShowLanguages
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Zvukolov.exe"
@@ -73,9 +75,53 @@ LangString Running ${LANG_ENGLISH} "Zvukolov is open. Close it, then click Retry
 
 Function .onInit
   !insertmacro PickLanguage
+  ; The link on the first page starts the installer again with /LANG.
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/LANG=" $1
+  ${IfNot} ${Errors}
+    ${If} $1 == "hr"
+      StrCpy $LANGUAGE ${LANG_CROATIAN}
+    ${ElseIf} $1 == "en"
+      StrCpy $LANGUAGE ${LANG_ENGLISH}
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 Function un.onInit
   !insertmacro PickLanguage
+  ReadRegStr $0 HKCU "${UNKEY}" "SetupLanguage"
+  ${If} $0 == "hr"
+    StrCpy $LANGUAGE ${LANG_CROATIAN}
+  ${ElseIf} $0 == "en"
+    StrCpy $LANGUAGE ${LANG_ENGLISH}
+  ${EndIf}
+FunctionEnd
+
+; HR / EN at the bottom of the first page: the current one is plain text and the other one is a link.
+Function ShowLanguages
+  ${If} $LANGUAGE == ${LANG_CROATIAN}
+    ${NSD_CreateLabel} 120u 177u 22u 12u "HR  /"
+    Pop $0
+    ${NSD_CreateLink} 143u 177u 60u 12u "English"
+  ${Else}
+    ${NSD_CreateLabel} 120u 177u 22u 12u "EN  /"
+    Pop $0
+    ${NSD_CreateLink} 143u 177u 60u 12u "Hrvatski"
+  ${EndIf}
+  Pop $1
+  SetCtlColors $0 "" "${MUI_BGCOLOR}"
+  SetCtlColors $1 "0000EE" "${MUI_BGCOLOR}"
+  ${NSD_OnClick} $1 OtherLanguage
+FunctionEnd
+
+Function OtherLanguage
+  Pop $0
+  ${If} $LANGUAGE == ${LANG_CROATIAN}
+    Exec '"$EXEPATH" /LANG=en'
+  ${Else}
+    Exec '"$EXEPATH" /LANG=hr'
+  ${EndIf}
+  Quit
 FunctionEnd
 
 Section
@@ -100,6 +146,18 @@ Section
   WriteRegStr HKCU "${UNKEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
+  StrCpy $1 "en"
+  ${If} $LANGUAGE == ${LANG_CROATIAN}
+    StrCpy $1 "hr"
+  ${EndIf}
+  WriteRegStr HKCU "${UNKEY}" "SetupLanguage" $1
+  ; A first installation starts the program in the same language. The lines are read by MainWindow.LoadChoice.
+  ${IfNot} ${FileExists} "$APPDATA\Zvukolov\nacin.txt"
+    CreateDirectory "$APPDATA\Zvukolov"
+    FileOpen $0 "$APPDATA\Zvukolov\nacin.txt" w
+    FileWrite $0 "Translator$\r$\n$\r$\n$1$\r$\n"
+    FileClose $0
+  ${EndIf}
   SectionGetSize 0 $0
   WriteRegDWORD HKCU "${UNKEY}" "EstimatedSize" $0
 SectionEnd
