@@ -27,8 +27,9 @@ Ne šalje podatke o tebi ni o videu. Bez interneta radi normalno, samo bez te pr
 DUGI VIDEI
 Za video dulji od 5 sati Zvukolov pita želiš li nastaviti, jer ga Soniox možda neće primiti.
 
-JEZIK
-Jezik programa mijenja se gore desno: HR / EN. Jezik instalacije mijenja se na njezinu prvom prozoru.
+JEZIK I IZGLED
+Jezik programa mijenja se gore desno: HR / EN. Pokraj su „Upute” i izbor svijetlog ili tamnog izgleda.
+Dok izgled ne odabereš, prati postavku Windowsa. Jezik instalacije mijenja se na njezinu prvom prozoru.
 
 AKO SE MP3 NE UČITA
 Klikni „Spremi dijagnostiku”, pa „Pokaži fajl”. Fajl zvukolov-dijagnostika.txt je na radnoj površini.
@@ -66,8 +67,9 @@ The program has no digital signature. Click "More info", then "Run anyway".
 LONG VIDEOS
 For a video longer than 5 hours Zvukolov asks whether to continue, because Soniox may not accept it.
 
-LANGUAGE
-Change the language at the top right: HR / EN. The language of the installer is changed in its first window.
+LANGUAGE AND APPEARANCE
+Change the language at the top right: HR / EN. Next to it are "Help" and the choice of a light or dark window.
+Until you choose, the window follows the Windows setting. The language of the installer is changed in its first window.
 
 NEW VERSIONS
 When it starts, Zvukolov checks shoxi-labs.github.io for a new version.
