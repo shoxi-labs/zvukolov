@@ -1,0 +1,16 @@
+# Pri svakoj promjeni programa provjeri da se instalacija i ZIP mogu složiti. Ništa ne objavljuje.
+name: Provjera
+on:
+  push:
+    paths: [program/**, instalacija/**, izrada.sh, verzija.txt, .github/workflows/**]
+permissions:
+  contents: read
+jobs:
+  provjera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          git init -q . && git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+          sudo apt-get update -q && sudo apt-get install -y -q nsis p7zip-full
+          ./izrada.sh
