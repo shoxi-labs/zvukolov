@@ -7,6 +7,8 @@ Unicode true
   !error "makensis -DVERSION=... -DSRC=..."
 !endif
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Zvukolov"
+Var WantIcon      ; 1 when the icon on the desktop is wanted
+Var IconBox
 Name "Zvukolov"
 OutFile "Zvukolov-Setup.exe"
 RequestExecutionLevel user
@@ -30,18 +32,25 @@ VIAddVersionKey ProductVersion "${VERSION}"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Zvukolov ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "$(Welcome)"
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW ShowLanguages
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW ShowWelcome
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE LeaveWelcome
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Zvukolov.exe"
+!define MUI_FINISHPAGE_TEXT "$(Finish)"
+!define MUI_FINISHPAGE_TEXT_LARGE
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Croatian"
 
-LangString Welcome ${LANG_CROATIAN} "Zvukolov izvlači zvuk iz videa i učitava ga u Soniox.$\r$\n$\r$\nInstalira se samo za tebe i ne treba administratorsku lozinku. Ikona će biti na radnoj površini i u izborniku Start.$\r$\n$\r$\nZvukolov je besplatan. Koristiš ga na vlastitu odgovornost. Nije službeni proizvod tvrtke Soniox. Sadrži FFmpeg pod licencom LGPL."
-LangString Welcome ${LANG_ENGLISH} "Zvukolov extracts the sound from a video and uploads it to Soniox.$\r$\n$\r$\nIt is installed only for you and needs no administrator password. The icon will be on the desktop and in the Start menu.$\r$\n$\r$\nZvukolov is free. You use it at your own risk. It is not an official Soniox product. It contains FFmpeg under the LGPL licence."
+LangString Welcome ${LANG_CROATIAN} "Zvukolov izvlači zvuk iz videa i učitava ga u Soniox.$\r$\n$\r$\nInstalira se samo za tebe i ne treba administratorsku lozinku. Naći ćeš ga i u izborniku Start.$\r$\n$\r$\nZvukolov je besplatan. Koristiš ga na vlastitu odgovornost. Nije službeni proizvod tvrtke Soniox. Sadrži FFmpeg pod licencom LGPL."
+LangString Welcome ${LANG_ENGLISH} "Zvukolov extracts the sound from a video and uploads it to Soniox.$\r$\n$\r$\nIt is installed only for you and needs no administrator password. You will also find it in the Start menu.$\r$\n$\r$\nZvukolov is free. You use it at your own risk. It is not an official Soniox product. It contains FFmpeg under the LGPL licence."
+LangString DesktopIcon ${LANG_CROATIAN} "Ikona na radnoj površini"
+LangString DesktopIcon ${LANG_ENGLISH} "Icon on the desktop"
+LangString Finish ${LANG_CROATIAN} "Zvukolov je instaliran.$\r$\n$\r$\nŽeliš ga i na programskoj traci? Otvori Zvukolov, desnom tipkom klikni njegovu ikonu na traci pri dnu zaslona i odaberi „Pin to taskbar” (na hrvatskom „Prikvači na programsku traku” ili slično)."
+LangString Finish ${LANG_ENGLISH} "Zvukolov is installed.$\r$\n$\r$\nWant it on the taskbar too? Open Zvukolov, right-click its icon on the bar at the bottom of the screen and choose “Pin to taskbar”."
 LangString Running ${LANG_CROATIAN} "Zvukolov je otvoren. Zatvori ga, pa klikni Retry."
 LangString Running ${LANG_ENGLISH} "Zvukolov is open. Close it, then click Retry."
 
@@ -86,6 +95,12 @@ Function .onInit
       StrCpy $LANGUAGE ${LANG_ENGLISH}
     ${EndIf}
   ${EndIf}
+  ; The icon is on by default. An update keeps the choice: no icon now means it was not wanted.
+  StrCpy $WantIcon 1
+  ${If} ${FileExists} "$INSTDIR\Zvukolov.exe"
+  ${AndIfNot} ${FileExists} "$DESKTOP\Zvukolov.lnk"
+    StrCpy $WantIcon 0
+  ${EndIf}
 FunctionEnd
 Function un.onInit
   !insertmacro PickLanguage
@@ -97,8 +112,20 @@ Function un.onInit
   ${EndIf}
 FunctionEnd
 
-; HR / EN at the bottom of the first page: the current one is plain text and the other one is a link.
-Function ShowLanguages
+; The first page also has the box for the desktop icon and, at the bottom, HR / EN: the current one is plain text and the other one is a link.
+Function ShowWelcome
+  ; Shorten the text so that it does not lie under the box.
+  System::Call '*(i,i,i,i)p.r2'
+  System::Call 'user32::GetClientRect(p $mui.WelcomePage.Text, p r2)'
+  System::Call '*$2(i,i,i.r3,i.r4)'
+  System::Free $2
+  IntOp $4 $4 * 105
+  IntOp $4 $4 / 130
+  System::Call 'user32::SetWindowPos(p $mui.WelcomePage.Text, p 0, i 0, i 0, i r3, i r4, i 0x16)'
+  ${NSD_CreateCheckbox} 120u 155u 195u 12u "$(DesktopIcon)"
+  Pop $IconBox
+  SetCtlColors $IconBox "" "${MUI_BGCOLOR}"
+  ${NSD_SetState} $IconBox $WantIcon
   ${If} $LANGUAGE == ${LANG_CROATIAN}
     ${NSD_CreateLabel} 120u 177u 22u 12u "HR  /"
     Pop $0
@@ -112,6 +139,10 @@ Function ShowLanguages
   SetCtlColors $0 "" "${MUI_BGCOLOR}"
   SetCtlColors $1 "0000EE" "${MUI_BGCOLOR}"
   ${NSD_OnClick} $1 OtherLanguage
+FunctionEnd
+
+Function LeaveWelcome
+  ${NSD_GetState} $IconBox $WantIcon
 FunctionEnd
 
 Function OtherLanguage
@@ -133,7 +164,11 @@ Section
   SetOutPath "$INSTDIR\ffmpeg"
   File "${SRC}/ffmpeg/*.*"
   SetOutPath "$INSTDIR"
-  CreateShortcut "$DESKTOP\Zvukolov.lnk" "$INSTDIR\Zvukolov.exe"
+  ${If} $WantIcon == 1
+    CreateShortcut "$DESKTOP\Zvukolov.lnk" "$INSTDIR\Zvukolov.exe"
+  ${Else}
+    Delete "$DESKTOP\Zvukolov.lnk"
+  ${EndIf}
   CreateShortcut "$SMPROGRAMS\Zvukolov.lnk" "$INSTDIR\Zvukolov.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "Zvukolov"

@@ -1,6 +1,6 @@
 Novo:
-- radi i kad je Soniox skriven kraj sata: Zvukolov ga sam ponovno otvori
-- svijetli izgled u novim, zelenim bojama
+- u instalaciji birate želite li ikonu na radnoj površini
+- na kraju instalacije piše kako Zvukolov staviti na programsku traku
 
 Upute: https://shoxi-labs.github.io/zvukolov/
 
@@ -11,8 +11,8 @@ Upute: https://shoxi-labs.github.io/zvukolov/
 ---
 
 New:
-- works when Soniox is hidden next to the clock: Zvukolov opens it again by itself
-- light appearance in new, green colours
+- during installation you choose whether you want an icon on the desktop
+- the last page of the installer explains how to put Zvukolov on the taskbar
 
 Instructions: https://shoxi-labs.github.io/en/zvukolov/
 
