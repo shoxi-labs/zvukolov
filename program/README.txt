@@ -1,6 +1,6 @@
 ﻿(English below)
 
-ZVUKOLOV 1.1
+ZVUKOLOV 1.0
 © 2026 Shoxi Labs
 https://shoxi-labs.github.io/
 shoxilabs.dev@gmail.com
