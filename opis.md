@@ -1,6 +1,5 @@
 Novo:
-- u instalaciji birate želite li ikonu na radnoj površini
-- na kraju instalacije piše kako Zvukolov staviti na programsku traku
+- ako Soniox ne otvori Smart Scribe ili Translator iz prvog pokušaja, Zvukolov pokuša ponovno
 
 Upute: https://shoxi-labs.github.io/zvukolov/
 
@@ -11,8 +10,7 @@ Upute: https://shoxi-labs.github.io/zvukolov/
 ---
 
 New:
-- during installation you choose whether you want an icon on the desktop
-- the last page of the installer explains how to put Zvukolov on the taskbar
+- if Soniox does not open Smart Scribe or Translator at the first attempt, Zvukolov tries again
 
 Instructions: https://shoxi-labs.github.io/en/zvukolov/
 
